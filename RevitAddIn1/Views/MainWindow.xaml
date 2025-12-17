@@ -1,0 +1,542 @@
+﻿<Window x:Class="RevitAddIn1.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:local="clr-namespace:RevitAddIn1.Views"
+        xmlns:vm="clr-namespace:RevitAddIn1.ViewModels"
+        xmlns:viewmodels="clr-namespace:RevitAddIn1.ViewModels"
+        xmlns:i="http://schemas.microsoft.com/xaml/behaviors"
+        xmlns:materialDesign="http://materialdesigninxaml.net/winfx/xaml/themes"
+        d:DataContext="{d:DesignInstance Type=viewmodels:MainWindowViewModel}"
+        mc:Ignorable="d"
+        Height="750"
+        Width="950"
+        WindowStyle="None"
+        WindowStartupLocation="CenterScreen"
+        Style="{DynamicResource GradientMainWindowStyle}"
+        AllowsTransparency="True"
+        Background="Transparent">
+
+    <Window.Resources>
+        <ResourceDictionary>
+            <ResourceDictionary.MergedDictionaries>
+                <ResourceDictionary Source="/RevitAddIn1;component/Styles/Layout/MainWindowDark.xaml" />
+                <ResourceDictionary Source="/RevitAddIn1;component/Styles/Layout/ModernButtonStyles.xaml" />
+            </ResourceDictionary.MergedDictionaries>
+
+            <BooleanToVisibilityConverter x:Key="BoolToVisConverter"/>
+
+            <!-- Drop Shadow Effect -->
+            <DropShadowEffect x:Key="WindowShadow" 
+                              BlurRadius="30" 
+                              ShadowDepth="0" 
+                              Color="#40000000" 
+                              Opacity="0.8"/>
+        </ResourceDictionary>
+    </Window.Resources>
+
+    <i:Interaction.Triggers>
+        <i:EventTrigger EventName="Loaded">
+            <i:InvokeCommandAction Command="{Binding LoadedCommand}" />
+        </i:EventTrigger>
+    </i:Interaction.Triggers>
+
+    <!-- Main Container with Shadow -->
+    <Border CornerRadius="25" 
+            Background="Transparent"
+            Effect="{StaticResource WindowShadow}">
+
+        <Border CornerRadius="25">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0,1">
+                    <GradientStop Color="{DynamicResource ThemeWindowGradient1}" Offset="0"/>
+                    <GradientStop Color="{DynamicResource ThemeWindowGradient2}" Offset="0.5"/>
+                    <GradientStop Color="{DynamicResource ThemeWindowGradient3}" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+
+            <Grid>
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <!--0: Title bar-->
+                    <RowDefinition Height="Auto"/>
+                    <!--1: Header-->
+                    <RowDefinition Height="*"/>
+                    <!--2: Main content card-->
+                    <RowDefinition Height="Auto"/>
+                    <!--3: Footer-->
+                </Grid.RowDefinitions>
+
+                <!-- Row 0: Title Bar -->
+                <Grid Grid.Row="0" Height="40">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <!-- Draggable Title Bar Area -->
+                    <Border Grid.Column="0" 
+                            Background="Transparent" 
+                            Cursor="SizeAll"
+                            CornerRadius="25,25,0,0">
+                        <i:Interaction.Triggers>
+                            <i:EventTrigger EventName="MouseLeftButtonDown">
+                                <i:InvokeCommandAction Command="{Binding DragWindowCommand}" 
+                                                       CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            </i:EventTrigger>
+                        </i:Interaction.Triggers>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" 
+                                Orientation="Horizontal" 
+                                HorizontalAlignment="Right"
+                                Margin="0,5,10,0">
+
+                        <!-- Light Theme Style Button -->
+                        <Button Content="🎨" 
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                ToolTip="Change Light Theme Style"
+                                Command="{Binding CycleLightThemeCommand}"
+                                Visibility="{Binding IsLightTheme, Converter={StaticResource BoolToVisConverter}}"
+                                Margin="0,0,5,0"/>
+
+                        <!-- Theme Toggle Button -->
+                        <ToggleButton Name="ThemeToggleButton" 
+                                      Style="{StaticResource ThemeToggleButtonStyle}"
+                                      ToolTip="Switch Theme"
+                                      IsChecked="{Binding IsLightTheme, Mode=TwoWay}"
+                                      Command="{Binding ThemeToggleCommand}"
+                                      CommandParameter="{Binding IsChecked, RelativeSource={RelativeSource Self}}"
+                                      Margin="0,0,5,0"/>
+
+                        <!-- Minimize Button -->
+                        <Button Name="MinimizeButton" 
+                                Content="—" 
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                Command="{Binding MinimizeWindow}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                                Margin="0,0,5,0"/>
+
+                        <!-- Maximize Button -->
+                        <Button Name="MaximizeButton" 
+                                Content="□" 
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                Command="{Binding MaximizeRestoreCommand}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"
+                                Margin="0,0,5,0"/>
+
+                        <!-- Close Button -->
+                        <Button Name="CloseButton" 
+                                Content="✕" 
+                                Style="{StaticResource WindowControlButtonStyle}"
+                                Command="{Binding CloseWindow}"
+                                CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                    </StackPanel>
+                </Grid>
+
+                <!-- Row 1: Header - Draggable -->
+                <StackPanel Grid.Row="1" 
+                            HorizontalAlignment="Center"
+                            Margin="0,10,0,20"
+                            Background="Transparent"
+                            Cursor="SizeAll">
+
+                    <i:Interaction.Triggers>
+                        <i:EventTrigger EventName="MouseLeftButtonDown">
+                            <i:InvokeCommandAction Command="{Binding DragWindowCommand}" 
+                                                   CommandParameter="{Binding RelativeSource={RelativeSource AncestorType=Window}}"/>
+                        </i:EventTrigger>
+                    </i:Interaction.Triggers>
+
+                    <!-- Main Title -->
+                    <TextBlock Text="🏘️ Villa Link Parameter Importer" 
+                               FontSize="28"
+                               FontWeight="Bold"
+                               Foreground="{DynamicResource ThemeTextBrush}"
+                               HorizontalAlignment="Center"
+                               Margin="0,0,0,5">
+                        <TextBlock.Effect>
+                            <DropShadowEffect BlurRadius="8" ShadowDepth="2" Color="#80000000" Opacity="0.5"/>
+                        </TextBlock.Effect>
+                    </TextBlock>
+
+                    <!-- Subtitle -->
+                    <TextBlock Text="Import CSV data to Revit Link instances"
+                               FontSize="14"
+                               FontStyle="Italic"
+                               Foreground="{DynamicResource ThemeTextBrush}"
+                               HorizontalAlignment="Center"
+                               Opacity="0.8"/>
+
+                    <!-- Theme Info Display (only in light mode) -->
+                    <Border Background="#20FFFFFF"
+                            CornerRadius="12"
+                            Padding="12,4"
+                            Margin="0,10,0,0"
+                            Visibility="{Binding IsLightTheme, Converter={StaticResource BoolToVisConverter}}">
+                        <TextBlock Text="{Binding CurrentLightThemeName, StringFormat='🎨 Theme: {0}'}"
+                                   FontSize="12"
+                                   Foreground="{DynamicResource ThemeTextBrush}"
+                                   HorizontalAlignment="Center"/>
+                    </Border>
+                </StackPanel>
+
+                <!-- Row 2: Main Content Card with Rounded Corners -->
+                <Border Grid.Row="2" 
+                        Background="{DynamicResource ContentBackgroundBrush}"
+                        CornerRadius="20"
+                        Margin="25,0,25,20"
+                        Padding="5">
+
+                    <Border.Effect>
+                        <DropShadowEffect BlurRadius="15" ShadowDepth="0" Color="#40000000" Opacity="0.3"/>
+                    </Border.Effect>
+
+                    <!-- Inner content with rounded border -->
+                    <Border CornerRadius="18"
+                            BorderBrush="{DynamicResource PrimaryDarkBrush}"
+                            BorderThickness="2">
+
+                        <ScrollViewer VerticalScrollBarVisibility="Auto">
+                            <StackPanel Margin="25">
+
+                                <!-- File Selection -->
+                                <Border Background="#F8F9FA"
+                                        CornerRadius="12"
+                                        Padding="15"
+                                        Margin="0,0,0,15">
+                                    <StackPanel>
+                                        <TextBlock Text="📁 Step 1: Select CSV File"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#2C3E50"
+                                                   Margin="0,0,0,12"/>
+
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+
+                                            <TextBox Grid.Column="0"
+                                                     Text="{Binding SelectedFilePath, Mode=TwoWay}"
+                                                     IsReadOnly="True"
+                                                     Padding="12"
+                                                     FontSize="13"
+                                                     VerticalContentAlignment="Center"
+                                                     Margin="0,0,10,0"
+                                                     BorderBrush="#CED4DA"
+                                                     BorderThickness="1">
+                                                <TextBox.Style>
+                                                    <Style TargetType="TextBox">
+                                                        <Setter Property="Background" Value="White"/>
+                                                        <Setter Property="Template">
+                                                            <Setter.Value>
+                                                                <ControlTemplate TargetType="TextBox">
+                                                                    <Border Background="{TemplateBinding Background}"
+                                                                            BorderBrush="{TemplateBinding BorderBrush}"
+                                                                            BorderThickness="{TemplateBinding BorderThickness}"
+                                                                            CornerRadius="8">
+                                                                        <ScrollViewer x:Name="PART_ContentHost" 
+                                                                                      Margin="5"/>
+                                                                    </Border>
+                                                                </ControlTemplate>
+                                                            </Setter.Value>
+                                                        </Setter>
+                                                    </Style>
+                                                </TextBox.Style>
+                                            </TextBox>
+
+                                            <Button Grid.Column="1"
+                                                    Content="📂 Browse"
+                                                    Command="{Binding BrowseFileCommand}"
+                                                    Style="{StaticResource SmartButtonStyle}"
+                                                    Padding="20,10"
+                                                    FontWeight="SemiBold"/>
+                                        </Grid>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Match Column Selection -->
+                                <Border Background="#F0F8FF"
+                                        CornerRadius="12"
+                                        Padding="15"
+                                        Margin="0,0,0,15">
+                                    <StackPanel>
+                                        <TextBlock Text="🎯 Step 2: Select Matching Column"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#2C3E50"
+                                                   Margin="0,0,0,8"/>
+
+                                        <TextBlock Text="Choose the column that identifies each villa link"
+                                                   TextWrapping="Wrap"
+                                                   FontSize="12"
+                                                   Foreground="#6C757D"
+                                                   Margin="0,0,0,12"/>
+
+                                        <ComboBox ItemsSource="{Binding MatchColumns}"
+                                                  SelectedItem="{Binding SelectedMatchColumn}"
+                                                  Padding="12"
+                                                  FontSize="13">
+                                            <ComboBox.Style>
+                                                <Style TargetType="ComboBox">
+                                                    <Setter Property="Background" Value="White"/>
+                                                    <Setter Property="BorderBrush" Value="#CED4DA"/>
+                                                    <Setter Property="Template">
+                                                        <Setter.Value>
+                                                            <ControlTemplate TargetType="ComboBox">
+                                                                <Grid>
+                                                                    <ToggleButton Name="ToggleButton"
+                                                                                  Grid.Column="2"
+                                                                                  Focusable="False"
+                                                                                  IsChecked="{Binding Path=IsDropDownOpen, Mode=TwoWay, RelativeSource={RelativeSource TemplatedParent}}"
+                                                                                  ClickMode="Press">
+                                                                        <ToggleButton.Template>
+                                                                            <ControlTemplate>
+                                                                                <Border Background="White"
+                                                                                        BorderBrush="#CED4DA"
+                                                                                        BorderThickness="1"
+                                                                                        CornerRadius="8">
+                                                                                    <Grid>
+                                                                                        <Grid.ColumnDefinitions>
+                                                                                            <ColumnDefinition/>
+                                                                                            <ColumnDefinition Width="20"/>
+                                                                                        </Grid.ColumnDefinitions>
+                                                                                        <Path Grid.Column="1"
+                                                                                              HorizontalAlignment="Center"
+                                                                                              VerticalAlignment="Center"
+                                                                                              Data="M 0 0 L 4 4 L 8 0 Z"
+                                                                                              Fill="#6C757D"/>
+                                                                                    </Grid>
+                                                                                </Border>
+                                                                            </ControlTemplate>
+                                                                        </ToggleButton.Template>
+                                                                    </ToggleButton>
+                                                                    <ContentPresenter Name="ContentSite"
+                                                                                      IsHitTestVisible="False"
+                                                                                      Content="{TemplateBinding SelectionBoxItem}"
+                                                                                      Margin="10,5,25,5"/>
+                                                                    <Popup Name="Popup"
+                                                                           Placement="Bottom"
+                                                                           IsOpen="{TemplateBinding IsDropDownOpen}"
+                                                                           AllowsTransparency="True"
+                                                                           Focusable="False"
+                                                                           PopupAnimation="Slide">
+                                                                        <Grid MinWidth="{TemplateBinding ActualWidth}"
+                                                                              MaxHeight="200">
+                                                                            <Border Background="White"
+                                                                                    BorderBrush="#CED4DA"
+                                                                                    BorderThickness="1"
+                                                                                    CornerRadius="8"
+                                                                                    Padding="5">
+                                                                                <ScrollViewer>
+                                                                                    <ItemsPresenter/>
+                                                                                </ScrollViewer>
+                                                                            </Border>
+                                                                        </Grid>
+                                                                    </Popup>
+                                                                </Grid>
+                                                            </ControlTemplate>
+                                                        </Setter.Value>
+                                                    </Setter>
+                                                </Style>
+                                            </ComboBox.Style>
+                                        </ComboBox>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Parameter Selection -->
+                                <Border Background="#F5F5F5"
+                                        CornerRadius="12"
+                                        Padding="15"
+                                        Margin="0,0,0,15">
+                                    <StackPanel>
+                                        <TextBlock Text="✅ Step 3: Select Parameters to Import"
+                                                   FontSize="16"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="#2C3E50"
+                                                   Margin="0,0,0,12"/>
+
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                                            <Button Content="✓ Select All"
+                                                    Command="{Binding SelectAllCommand}"
+                                                    Style="{StaticResource SmartButtonStyle}"
+                                                    Padding="15,8"
+                                                    FontSize="12"
+                                                    Margin="0,0,10,0"/>
+                                            <Button Content="✗ Deselect All"
+                                                    Command="{Binding DeselectAllCommand}"
+                                                    Style="{StaticResource SmartButtonStyle}"
+                                                    Padding="15,8"
+                                                    FontSize="12"/>
+                                        </StackPanel>
+
+                                        <Border Background="White"
+                                                BorderBrush="#CED4DA"
+                                                BorderThickness="1"
+                                                CornerRadius="8"
+                                                MaxHeight="220">
+                                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                                <ItemsControl ItemsSource="{Binding AvailableColumns}">
+                                                    <ItemsControl.ItemTemplate>
+                                                        <DataTemplate>
+                                                            <Border BorderBrush="#E9ECEF"
+                                                                    BorderThickness="0,0,0,1"
+                                                                    Padding="10"
+                                                                    Background="Transparent">
+                                                                <Border.Style>
+                                                                    <Style TargetType="Border">
+                                                                        <Style.Triggers>
+                                                                            <Trigger Property="IsMouseOver" Value="True">
+                                                                                <Setter Property="Background" Value="#F8F9FA"/>
+                                                                            </Trigger>
+                                                                        </Style.Triggers>
+                                                                    </Style>
+                                                                </Border.Style>
+
+                                                                <Grid>
+                                                                    <Grid.ColumnDefinitions>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                        <ColumnDefinition Width="*"/>
+                                                                        <ColumnDefinition Width="Auto"/>
+                                                                    </Grid.ColumnDefinitions>
+
+                                                                    <CheckBox Grid.Column="0"
+                                                                              IsChecked="{Binding IsSelected}"
+                                                                              VerticalAlignment="Center"
+                                                                              Margin="5,0,12,0"/>
+
+                                                                    <TextBlock Grid.Column="1"
+                                                                               Text="{Binding ColumnName}"
+                                                                               VerticalAlignment="Center"
+                                                                               FontWeight="Medium"
+                                                                               FontSize="13"
+                                                                               Foreground="#2C3E50"/>
+
+                                                                    <Border Grid.Column="2"
+                                                                            CornerRadius="10"
+                                                                            Padding="8,3"
+                                                                            Margin="10,0,0,0">
+                                                                        <Border.Style>
+                                                                            <Style TargetType="Border">
+                                                                                <Setter Property="Background" Value="#D4EDDA"/>
+                                                                                <Style.Triggers>
+                                                                                    <DataTrigger Binding="{Binding ParameterExists}" Value="False">
+                                                                                        <Setter Property="Background" Value="#FFF3CD"/>
+                                                                                    </DataTrigger>
+                                                                                </Style.Triggers>
+                                                                            </Style>
+                                                                        </Border.Style>
+
+                                                                        <TextBlock Text="{Binding StatusText}"
+                                                                                   FontSize="10"
+                                                                                   FontWeight="SemiBold"
+                                                                                   VerticalAlignment="Center">
+                                                                            <TextBlock.Style>
+                                                                                <Style TargetType="TextBlock">
+                                                                                    <Setter Property="Foreground" Value="#155724"/>
+                                                                                    <Style.Triggers>
+                                                                                        <DataTrigger Binding="{Binding ParameterExists}" Value="False">
+                                                                                            <Setter Property="Foreground" Value="#856404"/>
+                                                                                        </DataTrigger>
+                                                                                    </Style.Triggers>
+                                                                                </Style>
+                                                                            </TextBlock.Style>
+                                                                        </TextBlock>
+                                                                    </Border>
+                                                                </Grid>
+                                                            </Border>
+                                                        </DataTemplate>
+                                                    </ItemsControl.ItemTemplate>
+                                                </ItemsControl>
+                                            </ScrollViewer>
+                                        </Border>
+
+                                        <!-- Import Button -->
+                                        <Button Content="🚀 Import Parameters"
+                                                Command="{Binding ProcessDataCommand}"
+                                                Style="{StaticResource SmartButtonStyle}"
+                                                Padding="30,12"
+                                                FontSize="15"
+                                                FontWeight="Bold"
+                                                HorizontalAlignment="Center"
+                                                Margin="0,20,0,0">
+                                            <Button.Effect>
+                                                <DropShadowEffect BlurRadius="10" ShadowDepth="3" Color="#80000000" Opacity="0.3"/>
+                                            </Button.Effect>
+                                        </Button>
+                                    </StackPanel>
+                                </Border>
+
+                                <!-- Status Message -->
+                                <Border CornerRadius="10"
+                                        Padding="15"
+                                        Margin="0,5,0,0">
+                                    <Border.Background>
+                                        <LinearGradientBrush StartPoint="0,0" EndPoint="1,0">
+                                            <GradientStop Color="{DynamicResource ThemeSecondaryColor}" Offset="0"/>
+                                            <GradientStop Color="{DynamicResource ThemePrimaryDarkColor}" Offset="1"/>
+                                        </LinearGradientBrush>
+                                    </Border.Background>
+
+                                    <StackPanel Orientation="Horizontal">
+                                        <TextBlock Text="📊 Status: "
+                                                   FontWeight="Bold"
+                                                   FontSize="13"
+                                                   Foreground="White"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text="{Binding StatusMessage}"
+                                                   FontSize="13"
+                                                   Foreground="White"
+                                                   VerticalAlignment="Center"/>
+                                        <TextBlock Text=" | ⏳ Processing..."
+                                                   Foreground="#FFD700"
+                                                   FontWeight="Bold"
+                                                   FontSize="13"
+                                                   Margin="10,0,0,0"
+                                                   VerticalAlignment="Center"
+                                                   Visibility="{Binding IsProcessing, Converter={StaticResource BoolToVisConverter}}"/>
+                                    </StackPanel>
+                                </Border>
+
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Border>
+                </Border>
+
+                <!-- Row 3: Footer -->
+                <Border Grid.Row="3" 
+                        Background="Transparent"
+                        Padding="0,0,0,15">
+                    <Grid Margin="35,0,35,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto"/>
+                            <ColumnDefinition Width="*"/>
+                            <ColumnDefinition Width="Auto"/>
+                        </Grid.ColumnDefinitions>
+
+                        <Image Grid.Column="0"
+                               Source="/RevitAddIn1;component/Resources/Icons/NagaLogo.png"
+                               Width="50" Height="40"
+                               HorizontalAlignment="Left"
+                               VerticalAlignment="Center"
+                               Margin="0,0,15,0"
+                               Opacity="0.9"/>
+
+                        <TextBlock Grid.Column="1"
+                                   Text="© 2024 NAGA BIM Team - All Rights Reserved"
+                                   FontSize="11"
+                                   Foreground="White"
+                                   VerticalAlignment="Center"
+                                   HorizontalAlignment="Center"
+                                   Opacity="0.8"/>
+
+
+                    </Grid>
+                </Border>
+            </Grid>
+        </Border>
+    </Border>
+</Window>
